@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAST HAMMER — sweep bends the stone, hammer takes the button</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#071426;
+ font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#eef6ff}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* ---- scoreboard strip (top, sport spirit) ---- */
+#scorebar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;
+ align-items:stretch;gap:0;background:linear-gradient(180deg,#0b2140f2,#081a33e8);
+ border-bottom:3px solid #f2b33d;z-index:5}
+.brand{display:flex;flex-direction:column;justify-content:center;padding:0 14px;
+ background:linear-gradient(135deg,#c8102e,#7d0a1e);min-width:196px}
+.brand b{font-size:19px;letter-spacing:2px;line-height:1;color:#fff}
+.brand span{font-size:9.5px;letter-spacing:2.6px;color:#ffd9de}
+.team{display:flex;align-items:center;gap:9px;padding:0 16px;font-weight:800}
+.team .dot{width:22px;height:22px;border-radius:50%;border:3px solid #dfe9f2;
+ box-shadow:inset 0 -4px 6px #0008}
+.team .nm{font-size:13px;letter-spacing:1.5px}
+.team .sc{font-size:30px;line-height:1}
+#teamYou .dot{background:radial-gradient(circle at 35% 30%,#ff7a86,#c8102e 65%)}
+#teamRival .dot{background:radial-gradient(circle at 35% 30%,#7db8ff,#1450b4 65%)}
+.hammerTag{font-size:10px;background:#f2b33d;color:#231400;border-radius:4px;
+ padding:2px 6px;letter-spacing:1px;display:none}
+.hammerTag.on{display:inline-block}
+#banner{flex:1;display:flex;align-items:center;justify-content:center;
+ font-size:16.5px;font-weight:900;letter-spacing:1.2px;color:#ffe9b0;
+ text-shadow:0 2px 0 #0009;text-align:center;padding:0 8px}
+#endbox{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
+ padding:0 16px;font-size:12px;letter-spacing:1.4px;color:#bcd7f5;white-space:nowrap}
+#endbox b{font-size:16px;color:#fff;letter-spacing:2px}
+/* ---- shot-call rail (right, pictured, clickable) ---- */
+#rail{position:absolute;top:60px;right:10px;width:168px;z-index:5;
+ display:flex;flex-direction:column;gap:5px}
+#rail h3{font-size:11px;letter-spacing:2.5px;color:#ffe9b0;text-align:center;
+ text-shadow:0 1px 2px #000}
+.call{display:flex;gap:9px;align-items:center;text-align:left;cursor:pointer;
+ background:linear-gradient(180deg,#10294bd9,#0a1d38d9);color:#eef6ff;
+ border:2px solid #33517a;border-radius:10px;padding:5px 9px;width:100%}
+.call svg{flex:0 0 34px}
+.call b{display:block;font-size:14px;letter-spacing:1.2px}
+.call span{display:block;font-size:10.5px;color:#bcd7f5;line-height:1.25}
+.call.sel{border-color:#f2b33d;background:linear-gradient(180deg,#5a3c07e6,#3a2703e6)}
+.call:hover{border-color:#9fc6f2}
+#weightBox{background:#0a1d38d9;border:2px solid #33517a;border-radius:10px;padding:6px 10px}
+#weightBox label{font-size:10px;letter-spacing:2px;color:#bcd7f5}
+#weightTrack{height:12px;border-radius:6px;margin-top:5px;position:relative;
+ background:linear-gradient(90deg,#2e9e5b,#f2b33d 55%,#c8102e)}
+#weightMark{position:absolute;top:-4px;width:6px;height:20px;background:#fff;
+ border-radius:3px;box-shadow:0 0 6px #000}
+#curlBox{display:flex;justify-content:space-between;font-size:10.5px;white-space:nowrap;color:#bcd7f5;
+ background:#0a1d38d9;border:2px solid #33517a;border-radius:10px;padding:7px 10px}
+#curlBox b{color:#ffe9b0}
+#throwBtn{background:linear-gradient(180deg,#ffd34d,#f2a007);color:#231400;border:0;
+ border-radius:10px;font-size:15px;font-weight:900;letter-spacing:1px;
+ padding:8px;cursor:pointer;box-shadow:0 4px 0 #8a5a00}
+#throwBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #8a5a00}
+#hint{position:absolute;left:12px;bottom:10px;z-index:5;font-size:12.5px;
+ background:#071426c9;border-left:4px solid #f2b33d;border-radius:6px;
+ padding:7px 11px;color:#d9eaff;max-width:560px}
+#hint b{color:#ffe9b0}
+#skipNote{position:absolute;left:12px;top:64px;z-index:5;width:212px;
+ background:#071426c4;border:1.5px solid #33517a;border-radius:10px;padding:9px 12px}
+#skipNote h4{font-size:10.5px;letter-spacing:2.4px;color:#ffe9b0;margin-bottom:4px}
+#skipNote p{font-size:12.5px;line-height:1.45;color:#d9eaff}
+/* ---- menu overlay (pictured modes + skips) ---- */
+#menu{position:absolute;inset:52px 0 0 0;z-index:8;display:none;
+ flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ background:linear-gradient(180deg,#07142655,#071426b8)}
+#menu.on{display:flex}
+#menu h1{font-size:54px;letter-spacing:6px;color:#fff;line-height:1;
+ text-shadow:0 4px 0 #c8102e,0 8px 22px #000}
+#menu h2{font-size:16px;letter-spacing:3px;color:#ffe9b0;font-weight:700}
+.cards{display:flex;gap:14px}
+.card{width:252px;cursor:pointer;text-align:left;color:#eef6ff;border-radius:14px;
+ border:2.5px solid #33517a;padding:13px 15px;
+ background:linear-gradient(180deg,#12315ee8,#0a1d38ee)}
+.card:hover,.card.sel{border-color:#f2b33d}
+.card svg{display:block;margin-bottom:7px}
+.card b{font-size:18px;letter-spacing:1px;display:block}
+.card span{font-size:12.5px;color:#bcd7f5;line-height:1.4;display:block;margin-top:3px}
+.card .nums{margin-top:8px;font-size:12px;color:#ffe9b0;font-weight:800;letter-spacing:1px}
+#startBtn{background:linear-gradient(180deg,#ff5a6a,#c8102e);color:#fff;border:0;
+ border-radius:12px;font-size:21px;font-weight:900;letter-spacing:2px;
+ padding:13px 44px;cursor:pointer;box-shadow:0 5px 0 #6d0819}
+/* ---- debrief overlay ---- */
+#debrief{position:absolute;inset:52px 0 0 0;z-index:8;display:none;
+ align-items:center;justify-content:center;gap:26px;
+ background:linear-gradient(90deg,#071426d9 0 46%,#07142644)}
+#debrief.on{display:flex}
+#debrief .panel{margin-left:44px;background:#0a1d38e8;border:2.5px solid #f2b33d;
+ border-radius:16px;padding:18px 24px;min-width:520px}
+#debrief h1{font-size:31px;letter-spacing:2px;color:#ffe9b0}
+#debrief h2{font-size:14px;color:#bcd7f5;letter-spacing:1.6px;margin:3px 0 12px}
+#debrief table{border-collapse:collapse;width:100%;font-size:15px}
+#debrief th,#debrief td{padding:5px 9px;text-align:center;border-bottom:1px solid #33517a}
+#debrief th{color:#ffe9b0;letter-spacing:1.5px;font-size:12px}
+#debrief td.you{color:#ff8b96;font-weight:900}
+#debrief td.riv{color:#8dbdff;font-weight:900}
+#debrief .grade{margin-top:12px;font-size:15px;line-height:1.5;color:#d9eaff}
+#debrief .grade b{color:#ffe9b0}
+</style></head><body>
+<canvas id="gl"></canvas>
+
+<div id="scorebar">
+  <div class="brand"><b>LAST HAMMER</b><span>SWEEP BENDS THE STONE</span></div>
+  <div class="team" id="teamYou"><div class="dot"></div>
+    <div><div class="nm">YOU <span class="hammerTag" id="hamYou">🔨 HAMMER</span></div></div>
+    <div class="sc" id="scoreYou">0</div></div>
+  <div id="banner">SWEEP BENDS THE STONE — HAMMER TAKES THE BUTTON</div>
+  <div class="team" id="teamRival"><div class="sc" id="scoreRival">0</div>
+    <div><div class="nm">RIVAL <span class="hammerTag" id="hamRival">🔨 HAMMER</span></div></div>
+    <div class="dot"></div></div>
+  <div id="endbox"><b id="endLabel">END 1 / 10</b><span id="stoneLabel">STONE 1 / 16</span></div>
+</div>
+
+<div id="skipNote"><h4>SKIP'S BOARD</h4><p id="skipText"></p></div>
+
+<div id="rail">
+  <h3>SHOT CALL</h3>
+  <button class="call" data-call="draw">
+    <svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#1450b4"/><circle cx="17" cy="17" r="10" fill="#eef6ff"/><circle cx="17" cy="17" r="5.5" fill="#c8102e"/><circle cx="17" cy="17" r="3" fill="#fff"/><circle cx="24" cy="10" r="4" fill="#f2b33d" stroke="#231400"/></svg>
+    <div><b>DRAW</b><span>settle on the button, draw weight</span></div></button>
+  <button class="call" data-call="guard">
+    <svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="22" r="11" fill="#1450b4"/><circle cx="17" cy="22" r="6" fill="#eef6ff"/><circle cx="17" cy="22" r="3" fill="#c8102e"/><circle cx="17" cy="7" r="5" fill="#c8102e" stroke="#fff" stroke-width="2"/></svg>
+    <div><b>GUARD</b><span>shield the house, free-guard zone</span></div></button>
+  <button class="call" data-call="freeze">
+    <svg width="34" height="34" viewBox="0 0 34 34"><circle cx="13" cy="17" r="9" fill="#1450b4" stroke="#fff" stroke-width="2"/><circle cx="25" cy="17" r="7" fill="#c8102e" stroke="#fff" stroke-width="2"/><path d="M13 4v26M4 17h26" stroke="#9fc6f2" stroke-dasharray="3 3"/></svg>
+    <div><b>FREEZE</b><span>stop dead against their stone</span></div></button>
+  <button class="call" data-call="takeout">
+    <svg width="34" height="34" viewBox="0 0 34 34"><circle cx="11" cy="23" r="7" fill="#c8102e" stroke="#fff" stroke-width="2"/><circle cx="24" cy="12" r="6" fill="#1450b4" stroke="#fff" stroke-width="2"/><path d="M15 18 L21 14 M24 3v5M30 6l-4 3M31 14h-5" stroke="#f2b33d" stroke-width="2.5"/></svg>
+    <div><b>TAKEOUT</b><span>remove theirs, peel weight</span></div></button>
+  <div id="weightBox"><label id="weightLabel">WEIGHT · DRAW</label>
+    <div id="weightTrack"><div id="weightMark"></div></div></div>
+  <div id="curlBox"><span>CURL <b id="curlVal">IN-TURN →</b></span><span>ICE <b id="iceVal">KEEN</b></span></div>
+  <button id="throwBtn">▶ THROW (SPACE)</button>
+</div>
+
+<div id="hint"></div>
+
+<div id="menu">
+  <h1>LAST HAMMER</h1>
+  <h2>10 ENDS × 16 STONES × 4 SHOT CALLS — SWEEP BENDS THE STONE HOME</h2>
+  <div class="cards">
+    <button class="card sel" data-mode="championship">
+      <svg width="220" height="64" viewBox="0 0 220 64"><rect width="220" height="64" rx="8" fill="#dff2fb"/><circle cx="168" cy="32" r="27" fill="#1450b4"/><circle cx="168" cy="32" r="18" fill="#fff"/><circle cx="168" cy="32" r="9" fill="#c8102e"/><circle cx="168" cy="32" r="4" fill="#fff"/><circle cx="52" cy="40" r="11" fill="#c8102e" stroke="#7d0a1e" stroke-width="3"/><path d="M64 38 Q110 18 156 30" stroke="#f2a007" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+      <b>CHAMPIONSHIP</b><span>Full match vs the rival skip. Hammer flips every end, blank ends keep it.</span>
+      <div class="nums">10 ENDS · 16 STONES/END</div></button>
+    <button class="card" data-mode="club">
+      <svg width="220" height="64" viewBox="0 0 220 64"><rect width="220" height="64" rx="8" fill="#dff2fb"/><circle cx="60" cy="32" r="27" fill="#1450b4"/><circle cx="60" cy="32" r="18" fill="#fff"/><circle cx="60" cy="32" r="9" fill="#c8102e"/><circle cx="150" cy="26" r="11" fill="#1450b4" stroke="#0a2c66" stroke-width="3"/><circle cx="182" cy="42" r="11" fill="#c8102e" stroke="#7d0a1e" stroke-width="3"/><path d="M138 24 L170 38" stroke="#f2a007" stroke-width="5" stroke-linecap="round"/></svg>
+      <b>CLUB NIGHT</b><span>Short match, keen ice, forgiving weight window. Learn the sweep bend.</span>
+      <div class="nums">4 ENDS · KEEN ICE</div></button>
+    <button class="card" data-mode="drills">
+      <svg width="220" height="64" viewBox="0 0 220 64"><rect width="220" height="64" rx="8" fill="#dff2fb"/><circle cx="110" cy="32" r="27" fill="#1450b4"/><circle cx="110" cy="32" r="18" fill="#fff"/><circle cx="110" cy="32" r="9" fill="#c8102e"/><path d="M40 12l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#f2b33d"/><path d="M182 12l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#f2b33d"/></svg>
+      <b>STAR DRILLS</b><span>Draw, guard, freeze, takeout — three stars each. Sweep or it curls away.</span>
+      <div class="nums">4 DRILLS · ★★★ EACH</div></button>
+  </div>
+  <button id="startBtn">▶ TO THE ICE</button>
+</div>
+
+<div id="debrief"><div class="panel">
+  <h1 id="debTitle">END 10 — HAMMER FALLS</h1>
+  <h2 id="debSub">LAST STONE ON THE BUTTON · YOU TAKE THE CUP</h2>
+  <table id="debTable"></table>
+  <p class="grade" id="debGrade"></p>
+</div></div>
+
+<script type="module" src="src/main.js"></script>
+</body></html>
